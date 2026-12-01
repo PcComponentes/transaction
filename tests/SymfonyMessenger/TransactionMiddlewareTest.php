@@ -6,17 +6,17 @@ namespace PcComponentes\Transaction\Tests\SymfonyMessenger;
 use PcComponentes\Ddd\Application\Query;
 use PcComponentes\Transaction\Driver\TransactionalConnection;
 use PcComponentes\Transaction\SymfonyMessenger\TransactionMiddleware;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
 use Symfony\Component\Messenger\Middleware\StackInterface;
+use Symfony\Component\Messenger\Middleware\StackMiddleware;
 
 final class TransactionMiddlewareTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function given_transactional_connection_when_handle_then_begin_transaction_and_commit()
+    #[Test]
+    public function given_transactional_connection_when_handle_then_begin_transaction_and_commit(): void
     {
         $transactionalConnection = $this->createMock(TransactionalConnection::class);
 
@@ -31,17 +31,15 @@ final class TransactionMiddlewareTest extends TestCase
 
         $transactionMiddleware = new TransactionMiddleware($transactionalConnection);
         $transactionMiddleware->handle(
-            $this->createMock(Envelope::class),
-            $this->createMock(StackInterface::class)
+            new Envelope(new \stdClass()),
+            new StackMiddleware()
         );
     }
 
-    /**
-     * @test
-     */
-    public function given_envelope_and_stack_with_next_middleware_when_handle_then_go_forward_to_next_middleware_and_execute_it()
+    #[Test]
+    public function given_envelope_and_stack_with_next_middleware_when_handle_then_go_forward_to_next_middleware_and_execute_it(): void
     {
-        $envelope = $this->createMock(Envelope::class);
+        $envelope = new Envelope(new \stdClass());
         $nextMiddleware = $this->createMock(MiddlewareInterface::class);
         $stack = $this->createMock(StackInterface::class);
 
@@ -58,7 +56,7 @@ final class TransactionMiddlewareTest extends TestCase
         ;
 
         $transactionMiddleware = new TransactionMiddleware(
-            $this->createMock(TransactionalConnection::class)
+            $this->createStub(TransactionalConnection::class)
         );
         $transactionMiddleware->handle(
             $envelope,
@@ -66,10 +64,8 @@ final class TransactionMiddlewareTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function given_next_middleware_throwing_exception_when_handle_and_connection_is_open_then_rollback_transaction_and_throw_catch_exception()
+    #[Test]
+    public function given_next_middleware_throwing_exception_when_handle_and_connection_is_open_then_rollback_transaction_and_throw_catch_exception(): void
     {
         $transactionalConnection = $this->createMock(TransactionalConnection::class);
         $nextMiddleware = $this->createMock(MiddlewareInterface::class);
@@ -102,7 +98,7 @@ final class TransactionMiddlewareTest extends TestCase
 
         $transactionalConnection
             ->expects($this->once())
-            ->method('rollback')
+            ->method('rollBack')
         ;
         $this->expectException(
             \get_class($exception)
@@ -110,33 +106,25 @@ final class TransactionMiddlewareTest extends TestCase
 
         $transactionMiddleware = new TransactionMiddleware($transactionalConnection);
         $transactionMiddleware->handle(
-            $this->createMock(Envelope::class),
+            new Envelope(new \stdClass()),
             $stack
         );
     }
 
-    /**
-     * @test
-     */
-    public function given_transactional_connection_when_handle_query_message_then_do_nothing()
+    #[Test]
+    public function given_transactional_connection_when_handle_query_message_then_do_nothing(): void
     {
         $transactionalConnection = $this->createMock(TransactionalConnection::class);
-        $envelope = $this->createMock(Envelope::class);
-        $queryMessage = $this->createMock(Query::class);
-
-        $envelope
-            ->expects($this->once())
-            ->method('getMessage')
-            ->willReturn($queryMessage);
+        $envelope = new Envelope($this->createStub(Query::class));
 
         $transactionalConnection
             ->expects($this->never())
             ->method('beginTransaction');
 
         $transactionMiddleware = new TransactionMiddleware($transactionalConnection);
-        $transactionMiddleware->handle(
+        $this->assertSame(
             $envelope,
-            $this->createMock(StackInterface::class)
+            $transactionMiddleware->handle($envelope, new StackMiddleware())
         );
     }
 }

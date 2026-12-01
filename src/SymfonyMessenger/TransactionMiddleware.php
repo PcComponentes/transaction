@@ -11,11 +11,8 @@ use Symfony\Component\Messenger\Middleware\StackInterface;
 
 final class TransactionMiddleware implements MiddlewareInterface
 {
-    private TransactionalConnection $connection;
-
-    public function __construct(TransactionalConnection $connection)
+    public function __construct(private TransactionalConnection $connection)
     {
-        $this->connection = $connection;
     }
 
     public function handle(Envelope $envelope, StackInterface $stack): Envelope
