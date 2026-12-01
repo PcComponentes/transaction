@@ -24,17 +24,23 @@
   },
   "require": {
     "php": "^8.3",
-    "symfony/messenger": "^4.4 || ^5.0 || ^6.0 || ^7.0",
+    "symfony/messenger": "^5.4 || ^6.4 || ^7.4 || ^8.1",
     "pccomponentes/ddd": "^2.2 || ^3.0 || ^4.0"
   },
   "require-dev": {
     "pccomponentes/coding-standard": "^3.3.5",
-    "phpunit/phpunit": "^9",
-    "dg/bypass-finals": "^1.1"
+    "phpro/grumphp": "^2.27.2",
+    "phpstan/phpstan": "^2.3",
+    "phpunit/phpunit": "^13.0"
+  },
+  "scripts": {
+    "post-install-cmd": "vendor/bin/grumphp git:init",
+    "post-update-cmd": "vendor/bin/grumphp git:init"
   },
   "config": {
     "allow-plugins": {
-      "dealerdirect/phpcodesniffer-composer-installer": true
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "phpro/grumphp": false
     }
   }
 }
